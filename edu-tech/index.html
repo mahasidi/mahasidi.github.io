@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en" class="project">
+<head>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>𝗠</text></svg>">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Regional Storytelling for Memrise - UX Case Study</title>
+    <link rel="stylesheet" href="https://use.typekit.net/prs0gny.css" />
+    <style>
+        html { scroll-behavior: smooth; }
+
+        /* Navbar Styles */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 0.75rem 0 !important;
+            z-index: 1000;
+            background: rgba(245, 244, 241, 0.8);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+        .navbar-container { display: flex; justify-content: center; align-items: center; width: 100%; }
+        .navbar-toggle { display: none; }
+        .navbar-menu { display: flex; list-style: none; margin: 0; padding: 0; gap: 2rem; align-items: center; }
+        .navbar-menu li { margin: 0; }
+        .navbar-menu a {
+            text-decoration: none;
+            color: #333;
+            font-family: futura-pt, sans-serif;
+            font-size: 0.75rem;
+            font-weight: 400;
+            letter-spacing: 1.5px;
+            transition: opacity 0.3s ease;
+            text-transform: uppercase;
+        }
+        .navbar-menu a:hover { opacity: 0.5; }
+        .navbar-menu a.active { font-weight: 600; }
+
+        @media (max-width: 768px) {
+            .navbar { background: transparent; backdrop-filter: none; }
+            .navbar-toggle {
+                display: block;
+                position: fixed;
+                top: 1rem;
+                left: 1.5rem;
+                z-index: 1002;
+                background: rgba(245, 244, 241, 0.95);
+                backdrop-filter: blur(10px);
+                border: none;
+                padding: 0.6rem 0.8rem;
+                border-radius: 12px;
+                font-size: 1.3rem;
+                color: #333;
+                cursor: pointer;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            }
+            .navbar-container {
+                position: fixed;
+                top: 0;
+                left: -100%;
+                height: 100vh;
+                width: 70%;
+                max-width: 300px;
+                background: rgba(245, 244, 241, 0.98);
+                backdrop-filter: blur(20px);
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                transition: left 0.3s ease;
+                box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            }
+            .navbar-container.active { left: 0; }
+            .navbar-menu { flex-direction: column; gap: 2.5rem; }
+            .navbar-menu a { font-size: 0.9rem; }
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f5f4f1;
+            color: #1a1a1a;
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        .case-study-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem;
+            padding-top: 70px;
+        }
+
+        /* Side Table of Contents */
+        .toc {
+            position: fixed;
+            top: 50%;
+            left: max(1.5rem, calc((100vw - 1000px) / 2 - 210px));
+            transform: translateY(-50%);
+            width: 170px;
+            z-index: 900;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+        .toc.visible { opacity: 1; pointer-events: auto; }
+        .toc-label {
+            font-family: futura-pt, sans-serif;
+            font-size: 0.65rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: #8b7355;
+            margin-bottom: 16px;
+        }
+        .toc ul { list-style: none; margin: 0; padding: 0; border-left: 1px solid #e5e1db; }
+        .toc li { margin: 0; }
+        .toc a {
+            display: block;
+            padding: 8px 0 8px 16px;
+            margin-left: -1px;
+            border-left: 2px solid transparent;
+            text-decoration: none;
+            font-family: futura-pt, sans-serif;
+            font-size: 0.72rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #a39080;
+            line-height: 1.4;
+            transition: all 0.3s ease;
+        }
+        .toc a span { display: block; font-size: 0.6rem; color: #c4b8a8; margin-bottom: 2px; }
+        .toc a:hover { color: #1a1a1a; }
+        .toc a.active { color: #1a1a1a; border-left-color: #8b7355; font-weight: 500; }
+        .toc a.active span { color: #8b7355; }
+        @media (max-width: 1400px) { .toc { display: none; } }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            color: #666;
+            text-decoration: none;
+            font-weight: 400;
+            margin-bottom: 4rem;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+        .back-button:hover { color: #1a1a1a; }
+        .back-button::before { content: "←"; margin-right: 8px; font-size: 1rem; }
+
+        .hero-title {
+            font-family: larken, serif;
+            font-size: 3rem;
+            font-weight: 300;
+            line-height: 1.1;
+            margin-bottom: 12px;
+            color: #1a1a1a;
+            letter-spacing: -0.02em;
+        }
+        .hero-subtitle { font-size: 1.2rem; color: #8b7355; font-weight: 300; margin-bottom: 60px; }
+
+        .project-meta {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 40px;
+            margin: 60px 0 100px 0;
+            padding: 40px 0;
+            border-top: 1px solid rgba(26,26,26,0.08);
+            border-bottom: 1px solid rgba(26,26,26,0.08);
+        }
+        .meta-item h3 {
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #8b7355;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+        .meta-item p { font-size: 0.95rem; color: #1a1a1a; font-weight: 400; line-height: 1.4; }
+
+        .hero-product { margin: 80px 0 120px 0; text-align: center; }
+        .hero-tagline {
+            font-size: 1.4rem;
+            color: #1a1a1a;
+            font-weight: 400;
+            line-height: 1.5;
+            margin: 0 auto 60px auto;
+            max-width: 800px;
+        }
+
+        .story-section { margin: 100px auto 140px auto; max-width: 800px; }
+        .story-opener { font-size: 1.2rem; color: #4b5563; line-height: 1.8; margin-bottom: 40px; }
+        .story-thoughts {
+            font-size: 1rem;
+            font-style: italic;
+            color: #6b7280;
+            margin: 40px 0;
+            padding-left: 40px;
+            border-left: 2px solid #d1c7b8;
+            line-height: 1.7;
+        }
+        .story-conclusion { font-size: 1rem; color: #374151; text-align: center; margin-top: 50px; font-weight: 400; }
+
+        section { scroll-margin-top: 80px; }
+
+        .section-eyebrow {
+            display: block;
+            font-family: futura-pt, sans-serif;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #8b7355;
+            margin: 140px 0 8px 0;
+        }
+        .section-title {
+            font-family: larken, serif;
+            font-size: 2.2rem;
+            font-weight: 300;
+            color: #1a1a1a;
+            margin: 0 0 24px 0;
+            letter-spacing: -0.01em;
+        }
+        .section-intro {
+            font-size: 1.1rem;
+            color: #4b5563;
+            line-height: 1.8;
+            margin-bottom: 60px;
+            font-weight: 300;
+        }
+        .body-text {
+            font-size: 1rem;
+            color: #4b5563;
+            line-height: 1.7;
+            margin-bottom: 40px;
+            font-weight: 300;
+        }
+
+        .findings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 40px;
+            margin: 60px 0 100px 0;
+        }
+        .finding-item {
+            padding: 32px 24px;
+            background: #fafaf9;
+            border: 1px solid rgba(139,115,85,0.12);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        .finding-item:hover { border-color: rgba(139,115,85,0.25); transform: translateY(-2px); }
+        .finding-item h4 { font-size: 1.1rem; font-weight: 500; color: #1a1a1a; margin-bottom: 16px; }
+        .finding-item p { font-size: 1rem; color: #4b5563; line-height: 1.7; font-weight: 300; }
+        .finding-item p + p { margin-top: 12px; }
+        .finding-item ul { margin: 8px 0 0 18px; padding: 0; color: #4b5563; font-weight: 300; font-size: 0.95rem; }
+
+        .iteration-container { margin: 80px 0; }
+        .iteration-title {
+            font-size: 1.4rem;
+            font-weight: 400;
+            margin-bottom: 24px;
+            color: #1a1a1a;
+            position: relative;
+            padding-bottom: 8px;
+        }
+        .iteration-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 40px;
+            height: 1px;
+            background: #8b7355;
+        }
+        .iteration-description { font-size: 1rem; color: #4b5563; line-height: 1.7; margin-bottom: 40px; font-weight: 300; }
+
+        .image-placeholder {
+            background: #f5f4f1;
+            border: 1px solid #e5e1db;
+            border-radius: 6px;
+            padding: 40px;
+            text-align: center;
+            margin: 40px 0;
+        }
+        .image-placeholder p { color: #8b7355; font-size: 0.9rem; margin-bottom: 20px; font-weight: 400; }
+        .image-placeholder small { color: #a39080; font-size: 0.8rem; font-weight: 300; display: block; margin-top: 10px; }
+        .image-placeholder img, .image-placeholder video {
+            max-width: 100%;
+            height: auto;
+            border-radius: 4px;
+            border: 1px solid #e5e1db;
+        }
+        .image-placeholder a { color: #8b7355; font-size: 0.85rem; }
+
+        .insight-box {
+            background: #fafaf9;
+            border-left: 3px solid #d97706;
+            padding: 24px 28px;
+            margin: 40px 0;
+            border-radius: 0 6px 6px 0;
+        }
+        .insight-box h5 { color: #d97706; font-weight: 500; margin-bottom: 12px; font-size: 0.95rem; }
+        .insight-box p { color: #92400e; font-size: 0.85rem; line-height: 1.6; margin: 0; font-weight: 300; }
+        .insight-box p + p { margin-top: 10px; }
+
+        .solution-highlight {
+            background: #f0fdf4;
+            border-left: 3px solid #16a34a;
+            padding: 40px;
+            margin: 80px 0;
+            border-radius: 0 6px 6px 0;
+        }
+        .solution-highlight h2 { font-size: 1.6rem; font-weight: 500; color: #1a1a1a; margin-bottom: 24px; text-align: center; }
+        .solution-highlight p { font-size: 1.1rem; color: #16a34a; line-height: 1.6; text-align: center; font-weight: 400; font-style: italic; }
+
+        .research-timeline {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin: 60px 0;
+            padding: 40px;
+            background: #fafaf9;
+            border-radius: 8px;
+            border: 1px solid rgba(139,115,85,0.12);
+            position: relative;
+        }
+        .research-timeline::before {
+            content: '';
+            position: absolute;
+            top: 70px;
+            left: 80px;
+            right: 80px;
+            height: 2px;
+            background: #d1c7b8;
+            z-index: 0;
+        }
+        .timeline-item { text-align: center; flex: 1; position: relative; z-index: 1; }
+        .timeline-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #8b7355;
+            color: white;
+            margin: 0 auto 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        .timeline-label { font-size: 0.85rem; font-weight: 500; color: #1a1a1a; margin-bottom: 4px; }
+        .timeline-detail { font-size: 0.75rem; color: #6b7280; font-weight: 300; }
+
+        .comparison-table {
+            background: #fafaf9;
+            border-radius: 8px;
+            padding: 40px;
+            margin: 60px 0;
+            border: 1px solid rgba(139,115,85,0.12);
+        }
+        .comparison-table table { width: 100%; border-collapse: collapse; }
+        .comparison-table th {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 2px solid #e5e1db;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #1a1a1a;
+        }
+        .comparison-table td {
+            padding: 16px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 0.85rem;
+            color: #4b5563;
+            font-weight: 300;
+            vertical-align: top;
+        }
+        .comparison-table td:first-child { color: #8b7355; font-weight: 400; width: 38%; }
+
+        .pillars-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            margin: 60px 0 80px 0;
+        }
+        .feature-card {
+            padding: 28px 20px;
+            background: #fafaf9;
+            border: 1px solid rgba(139,115,85,0.12);
+            border-radius: 8px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        .feature-card:hover { border-color: rgba(139,115,85,0.25); transform: translateY(-2px); }
+        .feature-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #f5f4f1;
+            border: 1px solid #e5e1db;
+            margin: 0 auto 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            color: #8b7355;
+            font-weight: 500;
+        }
+        .feature-title { font-size: 0.95rem; font-weight: 500; color: #1a1a1a; margin-bottom: 10px; }
+        .feature-description { font-size: 0.8rem; color: #6b7280; line-height: 1.6; font-weight: 300; }
+
+        .step-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 20px;
+            margin: 40px 0;
+        }
+        .step-item { text-align: center; padding: 20px 16px; }
+        .step-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #8b7355;
+            color: white;
+            margin: 0 auto 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .step-title { font-size: 0.95rem; font-weight: 500; color: #1a1a1a; margin-bottom: 8px; }
+        .step-description { font-size: 0.8rem; color: #6b7280; line-height: 1.5; font-weight: 300; }
+
+        .round-label {
+            display: inline-block;
+            font-size: 0.7rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: #8b7355;
+            border: 1px solid rgba(139,115,85,0.3);
+            border-radius: 20px;
+            padding: 4px 12px;
+            margin-bottom: 16px;
+        }
+
+        .link-row { text-align: center; margin: 30px 0 0 0; }
+        .link-row a {
+            display: inline-block;
+            margin: 0 10px;
+            color: #8b7355;
+            text-decoration: none;
+            font-size: 0.85rem;
+            border-bottom: 1px solid rgba(139,115,85,0.4);
+            transition: color 0.3s ease;
+        }
+        .link-row a:hover { color: #1a1a1a; }
+
+        .case-study-container { opacity: 0; transform: translateY(30px); transition: all 0.8s ease; }
+        .case-study-container.fade-in { opacity: 1; transform: translateY(0); }
+
+        @media (max-width: 1200px) {
+            .research-timeline { flex-direction: column; gap: 30px; }
+            .research-timeline::before { display: none; }
+            .pillars-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 768px) {
+            .hero-title { font-size: 2.2rem; }
+            .section-title { font-size: 1.8rem; }
+            .project-meta { grid-template-columns: 1fr 1fr; gap: 30px; }
+            .case-study-container { padding: 1.5rem; padding-top: 80px; }
+            .findings-grid { grid-template-columns: 1fr; }
+            .pillars-grid { grid-template-columns: 1fr; }
+            .step-container { grid-template-columns: 1fr; }
+            .hero-tagline { font-size: 1.1rem; }
+            .comparison-table { padding: 20px; }
+            .comparison-table td:first-child { width: 45%; }
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar" id="navbar">
+        <button class="navbar-toggle" id="navbarToggle">☰</button>
+        <div class="navbar-container" id="navbarMenu">
+            <ul class="navbar-menu">
+                <li><a href="/" data-page="index">Home</a></li>
+                <li><a href="/design/" data-page="design" class="active">Design</a></li>
+                <li><a href="/community/" data-page="community">Community</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Side Table of Contents (kept outside the fading container so it stays fixed) -->
+    <aside class="toc" id="toc" aria-label="Table of contents">
+        <div class="toc-label">Contents</div>
+        <ul>
+            <li><a href="#background"><span>01</span>Background</a></li>
+            <li><a href="#research"><span>02</span>UX Research</a></li>
+            <li><a href="#inspiration"><span>03</span>Design Inspirations</a></li>
+            <li><a href="#prototyping"><span>04</span>Prototyping</a></li>
+            <li><a href="#testing"><span>05</span>Testing &amp; Final</a></li>
+        </ul>
+    </aside>
+
+    <div class="case-study-container" style="margin-top: 100px; padding-top: 0;">
+        <a href="../design/index.html" class="back-button">Back to Projects</a>
+
+        <!-- Hero -->
+        <div style="text-align: center; margin-bottom: 60px;">
+            <h1 class="hero-title">Regional Storytelling</h1>
+            <p class="hero-subtitle">Reimagining Memrise for Somali Heritage Learners</p>
+        </div>
+
+        <div class="project-meta" id="projectMeta">
+            <div class="meta-item">
+                <h3>Project Type</h3>
+                <p>EdTech Feature Redesign (Group Project)</p>
+            </div>
+            <div class="meta-item">
+                <h3>Timeline</h3>
+                <p>October — December 2026</p>
+            </div>
+            <div class="meta-item">
+                <h3>Role</h3>
+                <p>UX Designer &amp; Researcher</p>
+            </div>
+            <div class="meta-item">
+                <h3>Focus</h3>
+                <p>Language Inequality &amp; Sociocultural Learning</p>
+            </div>
+        </div>
+
+        <div class="hero-product">
+            <p class="hero-tagline">A storytelling feature for Memrise that helps children of Somali immigrants move from understanding their family's language to speaking it.</p>
+            <div class="image-placeholder" style="margin: 0;">
+                <p>Hero Mockup</p>
+                <img src="../images/Memrise/Hero Mockup.png" style="width: 100%; height: auto;" alt="Regional storytelling screens on a phone">
+                <small>Final screens of the regional storytelling feature</small>
+            </div>
+        </div>
+
+        <!-- 01 Background & Pain Points -->
+        <section id="background">
+            <span class="section-eyebrow">01</span>
+            <h2 class="section-title">Background &amp; Pain Points</h2>
+
+            <p class="section-intro">Our group redesigned Memrise, a purpose-based language learning app, for individuals who want to learn a language to connect with family and culture. I focused on language inequality for students from Somali speaking homes. The assimilating effects of English-immersion schooling in the U.S. have left many children of immigrants proficient only in English, so they understand their home language but struggle to speak it.</p>
+
+            <div class="findings-grid">
+                <div class="finding-item">
+                    <h4>Understanding but Not Speaking</h4>
+                    <p>Learners struggle to find the words to hold a full conversation with family.</p>
+                </div>
+                <div class="finding-item">
+                    <h4>One "Correct" Somali</h4>
+                    <p>Memrise doesn't acknowledge Somali dialects, which differ greatly in vocabulary.</p>
+                </div>
+                <div class="finding-item">
+                    <h4>Fear of Judgment</h4>
+                    <p>Jumping into conversations with family can be daunting or harshly criticized.</p>
+                </div>
+            </div>
+
+            <div class="iteration-container">
+                <h3 class="iteration-title">Persona</h3>
+                <div class="story-thoughts">"I understand almost everything my grandma says, but she doesn't speak English, so most of the time I just nod along."</div>
+                <p class="iteration-description">Fadumo understands most conversations at home but replies in English. The Somali she learned from apps didn't match her family's dialect (Af Maay), and she hesitates to speak with older relatives out of fear of being harshly corrected.</p>
+                <div class="image-placeholder">
+                    <img src="../images/Memrise/Persona Fadumo.png" style="width: 50%; height: 50%; border-radius: 15px;" alt="Persona card for Fadumo Jamac">
+                    <small>Persona: Fadumo Jamac</small>
+                </div>
+            </div>
+        </section>
+
+        <!-- 02 UX Research -->
+        <section id="research">
+            <span class="section-eyebrow">02</span>
+            <h2 class="section-title">UX Research</h2>
+
+            <p class="section-intro">I recruited three children of Somali immigrants between the ages of 19 and 23. All were more confident in their understanding of Somali than their speaking. They thought aloud while onboarding and selecting Somali, completing the first vocabulary lesson and exploring MemBot. I then walked them through my sketches.</p>
+
+            <div class="findings-grid">
+                <div class="finding-item">
+                    <h4>Dialects Matter</h4>
+                    <p>Participants suggested building content from real speakers across regions so the app reflects the words people actually use.</p>
+                </div>
+                <div class="finding-item">
+                    <h4>Authentic Accents</h4>
+                    <p>MemBot's English accent made the Somali words sound odd.</p>
+                </div>
+                <div class="finding-item">
+                    <h4>Storytelling Resonates</h4>
+                    <p>Participants saw storytelling as helpful, engaging and a good conversation starter with family.</p>
+                </div>
+            </div>
+
+            <div class="iteration-container">
+                <h3 class="iteration-title">Affinity Mapping</h3>
+                <p class="iteration-description">As a team, we wrote stickies for the problems and design ideas from each interview, grouped related ones, moved design ideas next to the problems they address and clustered the groups into themes. We arrived at one overarching theme: <strong>agency over learning</strong>.</p>
+                <div class="image-placeholder">
+                    <img src="../images/Memrise/Affinity Map.jpeg" style="width: 80%; height: 80%;" alt="Team affinity map">
+                    <small>Affinity map</small>
+                </div>
+                <div class="findings-grid" style="margin-bottom: 0;">
+                    <div class="finding-item">
+                        <h4>Strengthening Community Ties</h4>
+                        <ul>
+                            <li>Struggling with expression</li>
+                            <li>Dialect and accent differences</li>
+                            <li>Language learning motivated by family ties</li>
+                        </ul>
+                    </div>
+                    <div class="finding-item">
+                        <h4>Thoughtful AI Inclusion</h4>
+                        <ul>
+                            <li>Prefers human interaction, but AI is helpful if it's the only option</li>
+                        </ul>
+                    </div>
+                    <div class="finding-item">
+                        <h4>Personalization</h4>
+                        <ul>
+                            <li>Prior knowledge assessment is not personalized</li>
+                            <li>Alternate forms of communication</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 03 Design Inspirations -->
+        <section id="inspiration">
+            <span class="section-eyebrow">03</span>
+            <h2 class="section-title">Design Inspirations</h2>
+
+            <p class="section-intro">I based my design on Vygotsky's sociocultural theory. Since our users understand Somali but struggle to speak it, conversation falls within their Zone of Proximal Development. This led me to reimagine MemBot as a low-stakes more knowledgeable other, paired with translanguaging as scaffolding that fades over time. Rogoff's guided participation shaped the family retelling as the last step.</p>
+
+            <div class="comparison-table">
+                <table>
+                    <tr>
+                        <th>Insight</th>
+                        <th>Design Decision</th>
+                    </tr>
+                    <tr>
+                        <td>Dual language programs</td>
+                        <td>Translanguaging so learners can use their English as a bridge to Somali</td>
+                    </tr>
+                    <tr>
+                        <td>Curriculum designed for its speakers</td>
+                        <td>Dialect selection so no dialect is privileged over another</td>
+                    </tr>
+                    <tr>
+                        <td>Culturally Responsive-Sustaining Pedagogy</td>
+                        <td>Regional folk tales told by community members, with the option to add a family's own version</td>
+                    </tr>
+                    <tr>
+                        <td>EdTech affordances</td>
+                        <td>Voice-only responses to MemBot since the end goal is conversation with family</td>
+                    </tr>
+                    <tr>
+                        <td>Adaptivity &amp; feedback</td>
+                        <td>MemBot adapts its prompts and hints to the learner's Somali level and progress</td>
+                    </tr>
+                    <tr>
+                        <td>Mayer's principles</td>
+                        <td>Illustration, text and narration together, community narrators and self-paced pages</td>
+                    </tr>
+                </table>
+            </div>
+        </section>
+
+        <!-- 04 Low & Mid-Fidelity Prototyping -->
+        <section id="prototyping">
+            <span class="section-eyebrow">04</span>
+            <h2 class="section-title">Low &amp; Mid-Fidelity Prototyping</h2>
+
+            <div class="iteration-container" style="margin-top: 0;">
+                <h3 class="iteration-title">Sketches</h3>
+                <p class="iteration-description">My initial sketches showed dialect selection, lessons built on community-told folk tales, a voice-based AI partner, a prompt to share the story with family and progress tracking.</p>
+                <div class="image-placeholder">
+                   <img src="../images/Memrise/Sketches.jpg" style="width: 60%; height: 60%;" alt="Initial sketches">
+                    <small>Initial sketches</small>
+                </div>
+                <div class="insight-box">
+                    <h5>When should scaffolding fade?</h5>
+                    <p>My group asked how I would know when to lessen the scaffolding. MemBot now asks low-pressure questions throughout each story and tracks how much Somali users speak before raising the Somali level.</p>
+                </div>
+                <div class="insight-box">
+                    <h5>What if family doesn't know the story?</h5>
+                    <p>It could be hard to find a relative who knows a specific folk tale. I shifted that role to MemBot and made the family step a retelling that requires no prior knowledge.</p>
+                </div>
+            </div>
+
+            <div class="iteration-container">
+                <h3 class="iteration-title">Storyboards to Figma</h3>
+                <p class="iteration-description">I mapped the experience in a Hollywood storyboard and an interface storyboard, then built a low-fidelity prototype in PowerPoint. For the mid-fidelity prototype, I rebuilt the feature in Figma and made MemBot voice-only. Our group then combined our features into one prototype that follows Memrise's visual style.</p>
+                <div class="image-placeholder">
+                    <img src="../images/Memrise/Storyboards1-1.png" style="width: 45%; height: 45%;" alt="Hollywood storyboard"> 
+                    <img src="../images/Memrise/Storyboards1-2.png" style="width: 45%; height: 45%;" alt="Hollywood storyboard"> 
+                    <small>Hollywood Storyboard</small>
+                    <div class="link-row">
+                        <a href="https://drive.google.com/file/d/1pslECQOTQCrJr4EJbZ4-qLirG4Rx6O_Y/view?usp=sharing" target="_blank" rel="noopener">Hollywood Storyboard ↗</a>
+                        <a href="https://drive.google.com/file/d/1SVk2HWJ5cF9IEbK8OSJB0GfE0EQpkZ_D/view?usp=drive_link" target="_blank" rel="noopener">Interface Storyboard ↗</a>
+                    </div>
+                </div>
+                <div class="image-placeholder">
+                    <img src="../images/Memrise/Lo-Fi and Mid-Fi.png" style="width: 70%; height: 250px; object-fit: cover;" alt="PowerPoint prototype and mid-fidelity Figma screens">
+                    <small>Low-fidelity PowerPoint prototype</small>
+                </div>
+            </div>
+        </section>
+
+        <!-- 05 User Testing & Final Prototype -->
+        <section id="testing">
+            <span class="section-eyebrow">05</span>
+            <h2 class="section-title">User Testing &amp; Final Prototype</h2>
+
+            <div class="findings-grid" style="grid-template-columns: 1fr; gap: 24px; margin-top: 0;">
+                <div class="finding-item">
+                    <span class="round-label">Lo-Fi User Test</span>
+                    <p>The "Add our version" button felt too early right after the story, and it was unclear whether the user or their family member had to share it.</p>
+                    <p><strong>Change:</strong> An "I shared this story" check-off on the story's page, followed by a pop-up inviting a family member to record or tell their version.</p>
+                </div>
+                <div class="finding-item">
+                    <span class="round-label">In-Class Work Sessions</span>
+                    <p>Switching between our languages was confusing and the screens didn't feel like the same system.</p>
+                    <p><strong>Change:</strong> A language dropdown menu and reusable components for consistency.</p>
+                </div>
+                <div class="finding-item">
+                    <span class="round-label">Final User Interview</span>
+                    <p>Users could explore the prototype on their own, but some workflows had no way to go back, a nav bar item led to a dead end and some buttons looked clickable but weren't.</p>
+                    <p><strong>Change:</strong> We fixed these inconsistencies, ensuring every affordance is clear and does what users expect.</p>
+                </div>
+            </div>
+
+            <div class="image-placeholder">
+                <p>Final Prototype</p>
+                <img src="../images/Memrise/Regional Storytelling Feature.gif" style="width: 30%; height: 30%; border-radius: 45px;" alt="Walkthrough of the regional storytelling prototype">
+                 <small>Prototype walkthrough</small>
+                <div class="link-row">
+                    <a href="https://www.figma.com/proto/HEGWeO3M4RiN9QgASu5ZOU/Project-Assignment-4--Figma-Prototype-1?node-id=70-1852&amp;t=P2h9zOo8Yn5TrheN-1" target="_blank" rel="noopener">Try the Figma Prototype ↗</a>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const container = document.querySelector('.case-study-container');
+                if (container) container.classList.add('fade-in');
+            }, 300);
+        });
+
+        const navbarToggle = document.getElementById('navbarToggle');
+        const navbarMenu = document.getElementById('navbarMenu');
+        if (navbarToggle && navbarMenu) {
+            navbarToggle.addEventListener('click', () => navbarMenu.classList.toggle('active'));
+        }
+
+        // Show the side table of contents once the reader passes the project details
+        const toc = document.getElementById('toc');
+        const meta = document.getElementById('projectMeta');
+        const tocLinks = document.querySelectorAll('.toc a');
+        const sections = document.querySelectorAll('section[id]');
+
+        function updateToc() {
+            if (!toc || !meta) return;
+            toc.classList.toggle('visible', meta.getBoundingClientRect().bottom < 0);
+            let current = '';
+            sections.forEach(section => {
+                if (section.getBoundingClientRect().top <= window.innerHeight * 0.35) current = section.id;
+            });
+            tocLinks.forEach(link => {
+                link.classList.toggle('active', link.getAttribute('href') === '#' + current);
+            });
+        }
+        window.addEventListener('scroll', updateToc, { passive: true });
+        window.addEventListener('resize', updateToc);
+        updateToc();
+    </script>
+</body>
+</html>
